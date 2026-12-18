@@ -1,0 +1,251 @@
+
+<section class="orders-container">
+
+  <div class="page-header">
+    <div>
+      <h1>My Orders</h1>
+      <p>View your orders and track their status.</p>
+    </div>
+
+    <button
+      class="refresh-button"
+      type="button"
+      (click)="loadOrders()"
+      [disabled]="loading">
+      Refresh
+    </button>
+  </div>
+
+  <!-- Temporary debugging information -->
+  <p>Debug loading: {{ loading }}</p>
+  <p>Debug orders count: {{ orders.length }}</p>
+
+  @if (successMessage) {
+    <div class="message success">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="message error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (loading) {
+    <div class="loading">
+      Loading your orders...
+    </div>
+  }
+
+  @if (!loading && orders.length === 0) {
+    <div class="empty-state">
+      <h2>No orders found</h2>
+      <p>Your placed orders will appear here.</p>
+    </div>
+  }
+
+  @if (!loading && orders.length > 0) {
+
+    <div class="orders-list">
+
+      @for (order of orders; track order.orderId) {
+
+        <article class="order-card">
+
+          <div class="order-header">
+
+            <div>
+              <h3>{{ order.orderNumber }}</h3>
+
+              <p class="order-date">
+                Placed: {{ order.createdAt | date:'medium' }}
+              </p>
+            </div>
+
+            <span
+              class="status"
+              [ngClass]="order.orderStatus.toLowerCase()">
+              {{ order.orderStatus }}
+            </span>
+
+          </div>
+
+          <div class="order-summary">
+
+            <div>
+              <span class="summary-label">Total amount</span>
+              <strong>
+                {{ order.totalAmount | currency:'INR' }}
+              </strong>
+            </div>
+
+            <div>
+              <span class="summary-label">Payment status</span>
+              <strong>{{ order.paymentStatus }}</strong>
+            </div>
+
+            <div>
+              <span class="summary-label">Vendors</span>
+              <strong>{{ order.vendorOrders?.length ?? 0 }}</strong>
+            </div>
+
+          </div>
+
+          <div class="order-actions">
+
+            <button
+              type="button"
+              class="details-button"
+              (click)="toggleDetails(order.orderId)">
+
+              {{
+                expandedOrderId === order.orderId
+                  ? 'Hide Details'
+                  : 'View Details'
+              }}
+
+            </button>
+
+            @if (order.orderStatus === 'PENDING') {
+              <button
+                type="button"
+                class="cancel-button"
+                (click)="cancelOrder(order)"
+                [disabled]="cancellingOrderId === order.orderId">
+
+                {{
+                  cancellingOrderId === order.orderId
+                    ? 'Cancelling...'
+                    : 'Cancel Order'
+                }}
+
+              </button>
+            }
+
+          </div>
+
+          @if (expandedOrderId === order.orderId) {
+
+            <div class="order-details">
+
+              <h4>Order Breakdown</h4>
+
+              <div class="amount-row">
+                <span>Subtotal</span>
+                <span>{{ order.subtotal | currency:'INR' }}</span>
+              </div>
+
+              <div class="amount-row">
+                <span>Shipping fee</span>
+                <span>{{ order.shippingFee | currency:'INR' }}</span>
+              </div>
+
+              <div class="amount-row">
+                <span>Tax</span>
+                <span>{{ order.taxAmount | currency:'INR' }}</span>
+              </div>
+
+              <div class="amount-row">
+                <span>Discount</span>
+                <span>{{ order.discountAmount | currency:'INR' }}</span>
+              </div>
+
+              <div class="amount-row total-row">
+                <strong>Grand Total</strong>
+                <strong>
+                  {{ order.totalAmount | currency:'INR' }}
+                </strong>
+              </div>
+
+              @for (
+                vendorOrder of order.vendorOrders;
+                track vendorOrder.vendorOrderId
+              ) {
+
+                <div class="vendor-section">
+
+                  <div class="vendor-header">
+                    <h4>{{ vendorOrder.vendorName }}</h4>
+
+                    <span class="vendor-status">
+                      {{ vendorOrder.status }}
+                    </span>
+                  </div>
+
+                  <p class="vendor-subtotal">
+                    Vendor subtotal:
+                    {{ vendorOrder.subtotal | currency:'INR' }}
+                  </p>
+
+                  <div class="item-list">
+
+                    @for (
+                      item of vendorOrder.items;
+                      track item.orderItemId
+                    ) {
+
+                      <div class="item-row">
+
+                        <div>
+                          <strong>{{ item.productName }}</strong>
+                          <small>SKU: {{ item.sku }}</small>
+                          <small>Quantity: {{ item.quantity }}</small>
+                        </div>
+
+                        <strong>
+                          {{ item.lineTotal | currency:'INR' }}
+                        </strong>
+
+                      </div>
+
+                    }
+
+                  </div>
+
+                </div>
+
+              }
+
+            </div>
+
+          }
+
+        </article>
+
+      }
+
+    </div>
+
+  }
+
+  @if (!loading && totalElements > 0) {
+
+    <div class="pagination">
+
+      <span>
+        Page {{ currentPage + 1 }} of {{ totalPages }}
+        ({{ totalElements }} orders)
+      </span>
+
+      <div>
+        <button
+          type="button"
+          (click)="previousPage()"
+          [disabled]="currentPage === 0">
+          Previous
+        </button>
+
+        <button
+          type="button"
+          (click)="nextPage()"
+          [disabled]="currentPage >= totalPages - 1">
+          Next
+        </button>
+      </div>
+
+    </div>
+
+  }
+
+</section>

@@ -1,0 +1,155 @@
+
+<div class="page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">CATALOG MANAGEMENT</span>
+      <h1>Categories</h1>
+      <p>Organize and manage your marketplace categories.</p>
+    </div>
+
+    <div class="category-count">
+      <span>Total categories</span>
+      <strong>{{ categories.length }}</strong>
+    </div>
+  </header>
+
+  @if (successMessage) {
+    <div class="alert success">{{ successMessage }}</div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert error">{{ errorMessage }}</div>
+  }
+
+  <section class="content-grid">
+
+    <div class="panel form-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>{{ editingId === null ? 'Create category' : 'Edit category' }}</h2>
+          <p>Enter the category information below.</p>
+        </div>
+      </div>
+
+      <form [formGroup]="categoryForm" (ngSubmit)="submit()">
+
+        <label for="name">Category name</label>
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          placeholder="e.g. Electronics"
+        />
+
+        @if (nameControl.touched && nameControl.invalid) {
+          <small class="field-error">
+            @if (nameControl.hasError('required')) {
+              Category name is required.
+            } @else {
+              Maximum 100 characters allowed.
+            }
+          </small>
+        }
+
+        <label for="description">Description</label>
+        <textarea
+          id="description"
+          rows="4"
+          formControlName="description"
+          placeholder="Describe this category..."
+        ></textarea>
+
+        <label class="toggle">
+          <input type="checkbox" formControlName="active" />
+          Active category
+        </label>
+
+        <div class="form-actions">
+          <button class="primary-button" type="submit" [disabled]="saving">
+            {{ saving ? 'Saving...' : editingId === null ? 'Create category' : 'Update category' }}
+          </button>
+
+          <button class="secondary-button" type="button" (click)="resetForm()">
+            Clear
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <div class="panel table-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>All categories</h2>
+          <p>Manage your existing categories.</p>
+        </div>
+
+        <button class="secondary-button" (click)="loadCategories()">
+          Refresh
+        </button>
+      </div>
+
+      @if (loading) {
+        <div class="empty-state">Loading categories...</div>
+      } @else if (categories.length === 0) {
+        <div class="empty-state">
+          <h3>No categories yet</h3>
+          <p>Create your first category to get started.</p>
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (category of categories; track category.id) {
+                <tr>
+                  <td>
+                    <strong>{{ category.name }}</strong>
+                    <small>#{{ category.id }}</small>
+                  </td>
+
+                  <td>{{ category.description || '—' }}</td>
+
+                  <td>
+                    <span
+                      class="status"
+                      [class.inactive]="!category.active"
+                    >
+                      {{ category.active ? 'Active' : 'Inactive' }}
+                    </span>
+                  </td>
+
+                  <td class="actions">
+                    <button
+                      class="edit-button"
+                      (click)="editCategory(category)"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      class="delete-button"
+                      (click)="deleteCategory(category.id)"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+  </section>
+</div>

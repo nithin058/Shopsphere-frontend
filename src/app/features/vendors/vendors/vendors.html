@@ -1,0 +1,150 @@
+
+<div class="page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">MARKETPLACE MANAGEMENT</span>
+      <h1>Vendors</h1>
+      <p>Manage businesses registered on ShopSphere.</p>
+    </div>
+
+    <div class="vendor-count">
+      <span>Total vendors</span>
+      <strong>{{ vendors.length }}</strong>
+    </div>
+  </header>
+
+  @if (successMessage) {
+    <div class="alert success">{{ successMessage }}</div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert error">{{ errorMessage }}</div>
+  }
+
+  <section class="content-grid">
+
+    <div class="panel">
+      <h2>{{ editingId === null ? 'Register vendor' : 'Edit vendor' }}</h2>
+      <p>Enter the business details.</p>
+
+      <form [formGroup]="vendorForm" (ngSubmit)="submit()">
+
+        <label for="businessName">Business name</label>
+        <input id="businessName" formControlName="businessName"
+               placeholder="e.g. Tech World" />
+
+        @if (vendorForm.controls.businessName.touched &&
+             vendorForm.controls.businessName.invalid) {
+          <small class="field-error">Enter a valid business name (maximum 150 characters).</small>
+        }
+
+        <label for="email">Business email</label>
+        <input id="email" type="email" formControlName="email"
+               placeholder="business@example.com" />
+
+        @if (vendorForm.controls.email.touched &&
+             vendorForm.controls.email.invalid) {
+          <small class="field-error">Enter a valid email address.</small>
+        }
+
+        <label for="phone">Phone number</label>
+        <input id="phone" formControlName="phone"
+               placeholder="e.g. +919876543210" />
+
+        @if (vendorForm.controls.phone.touched &&
+             vendorForm.controls.phone.invalid) {
+          <small class="field-error">Enter 10–15 digits, optionally starting with +.</small>
+        }
+
+        <label for="description">Description</label>
+        <textarea id="description" rows="4"
+                  formControlName="description"
+                  placeholder="Describe the business..."></textarea>
+
+        <div class="form-actions">
+          <button class="primary-button" type="submit" [disabled]="saving">
+            {{ saving ? 'Saving...' : editingId === null ? 'Register vendor' : 'Update vendor' }}
+          </button>
+
+          <button class="secondary-button" type="button" (click)="resetForm()">
+            Clear
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="table-heading">
+        <div>
+          <h2>All vendors</h2>
+          <p>Manage registered businesses and their status.</p>
+        </div>
+
+        <button class="secondary-button" type="button"
+                (click)="loadVendors()" [disabled]="loading">
+          {{ loading ? 'Loading...' : 'Refresh' }}
+        </button>
+      </div>
+
+      @if (loading) {
+        <div class="empty-state">Loading vendors...</div>
+      } @else if (vendors.length === 0) {
+        <div class="empty-state">No vendors registered yet.</div>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Business</th>
+                <th>Contact</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (vendor of vendors; track vendor.id) {
+                <tr>
+                  <td>
+                    <strong>{{ vendor.businessName }}</strong>
+                    <small>#{{ vendor.id }}</small>
+                  </td>
+
+                  <td>
+                    {{ vendor.email }}
+                    <small>{{ vendor.phone }}</small>
+                  </td>
+
+                  <td>
+                    <select
+                      [value]="vendor.status"
+                      (change)="changeStatus(vendor, $any($event.target).value)">
+                      <option value="PENDING">Pending</option>
+                      <option value="ACTIVE">Active</option>
+                      <option value="SUSPENDED">Suspended</option>
+                    </select>
+                  </td>
+
+                  <td class="actions">
+                    <button class="edit-button" type="button"
+                            (click)="editVendor(vendor)">
+                      Edit
+                    </button>
+
+                    <button class="delete-button" type="button"
+                            (click)="deleteVendor(vendor.id)">
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+  </section>
+</div>

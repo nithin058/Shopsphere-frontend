@@ -1,0 +1,255 @@
+
+<div class="inventory-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Inventory Management</h2>
+      <p>Manage product stock levels and monitor low-stock items.</p>
+    </div>
+  </div>
+
+  <!-- Product Selection -->
+  <section class="inventory-card">
+    <h3>Select Product</h3>
+
+    <div class="form-group">
+      <label for="product">Product</label>
+
+      <select
+        id="product"
+        [ngModel]="selectedProductId"
+        (ngModelChange)="onProductChange($event)"
+      >
+        <option [ngValue]="null">-- Select Product --</option>
+
+        @for (product of products; track product.id) {
+          <option [ngValue]="product.id">
+            {{ product.name }} ({{ product.sku }})
+          </option>
+        }
+      </select>
+    </div>
+  </section>
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="message loading">
+      Loading inventory details...
+    </div>
+  }
+
+  <!-- Success Message -->
+  @if (successMessage) {
+    <div class="message success">
+      {{ successMessage }}
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (errorMessage) {
+    <div class="message error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Inventory Not Found -->
+  @if (!loading && selectedProductId !== null && inventoryNotFound) {
+    <section class="inventory-card empty-state">
+      <h3>Inventory Not Initialized</h3>
+
+      <p>
+        Inventory has not been created for this product yet.
+      </p>
+
+      <button
+        type="button"
+        (click)="initializeInventory()"
+        [disabled]="saving"
+      >
+        {{ saving ? 'Initializing...' : 'Initialize Inventory' }}
+      </button>
+    </section>
+  }
+
+  <!-- Inventory Details -->
+  @if (!loading && inventory) {
+
+    <!-- Stock Summary -->
+    <section class="summary-grid">
+
+      <div class="summary-card">
+        <h4>Available Stock</h4>
+        <p class="summary-value">
+          {{ inventory.availableQuantity }}
+        </p>
+      </div>
+
+      <div class="summary-card">
+        <h4>Low Stock Threshold</h4>
+        <p class="summary-value">
+          {{ inventory.lowStockThreshold }}
+        </p>
+      </div>
+
+      <div class="summary-card">
+        <h4>Stock Status</h4>
+
+        @if (inventory.lowStock) {
+          <p class="stock-status low-stock">
+            Low Stock
+          </p>
+        } @else {
+          <p class="stock-status in-stock">
+            In Stock
+          </p>
+        }
+      </div>
+
+    </section>
+
+    <!-- Update Inventory -->
+    <section class="inventory-card">
+
+      <h3>Update Inventory</h3>
+
+      <p class="section-description">
+        Set the exact available quantity and low-stock threshold.
+      </p>
+
+      <form (ngSubmit)="updateStock()">
+
+        <div class="form-group">
+          <label for="availableQuantity">
+            Available Quantity
+          </label>
+
+          <input
+            type="number"
+            id="availableQuantity"
+            name="availableQuantity"
+            [(ngModel)]="availableQuantity"
+            min="0"
+            step="1"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="lowStockThreshold">
+            Low Stock Threshold
+          </label>
+
+          <input
+            type="number"
+            id="lowStockThreshold"
+            name="lowStockThreshold"
+            [(ngModel)]="lowStockThreshold"
+            min="0"
+            step="1"
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="saving"
+        >
+          {{ saving ? 'Updating...' : 'Update Stock' }}
+        </button>
+
+      </form>
+
+    </section>
+
+    <!-- Stock Adjustment -->
+    <section class="inventory-card">
+
+      <h3>Adjust Stock</h3>
+
+      <p class="section-description">
+        Increase or decrease the existing stock quantity.
+      </p>
+
+      <form (ngSubmit)="adjustStock()">
+
+        <div class="form-group">
+          <label for="adjustmentType">
+            Adjustment Type
+          </label>
+
+          <select
+            id="adjustmentType"
+            name="adjustmentType"
+            [(ngModel)]="adjustmentType"
+          >
+            <option value="INCREASE">Increase Stock</option>
+            <option value="DECREASE">Decrease Stock</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="adjustmentQuantity">
+            Adjustment Quantity
+          </label>
+
+          <input
+            type="number"
+            id="adjustmentQuantity"
+            name="adjustmentQuantity"
+            [(ngModel)]="adjustmentQuantity"
+            min="1"
+            step="1"
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="saving"
+        >
+          {{ saving ? 'Processing...' : 'Adjust Stock' }}
+        </button>
+
+      </form>
+
+    </section>
+
+    <!-- Inventory Metadata -->
+    <section class="inventory-card">
+
+      <h3>Inventory Information</h3>
+
+      <div class="metadata">
+        <p>
+          <strong>Inventory ID:</strong>
+          {{ inventory.id }}
+        </p>
+
+        <p>
+          <strong>Product ID:</strong>
+          {{ inventory.productId }}
+        </p>
+
+        <p>
+          <strong>Created At:</strong>
+          {{ inventory.createdAt | date:'medium' }}
+        </p>
+
+        <p>
+          <strong>Last Updated:</strong>
+          {{ inventory.updatedAt | date:'medium' }}
+        </p>
+      </div>
+
+    </section>
+
+  }
+
+  <!-- No Product Selected -->
+  @if (!loading && selectedProductId === null) {
+    <div class="empty-state">
+      <p>Please select a product to view its inventory.</p>
+    </div>
+  }
+
+</div>

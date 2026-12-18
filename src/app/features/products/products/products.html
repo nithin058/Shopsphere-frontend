@@ -1,0 +1,613 @@
+
+<section class="products-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Product Management</h1>
+      <p>Manage products, vendors and categories.</p>
+    </div>
+
+    <span class="total-count">
+      {{ totalElements }} Products
+    </span>
+  </div>
+
+  <!-- Success Message -->
+  @if (successMessage) {
+    <div class="alert success">
+      {{ successMessage }}
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (errorMessage) {
+    <div class="alert error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Product Form -->
+  <section class="form-card">
+
+    <h2>{{ editingId ? 'Update Product' : 'Add New Product' }}</h2>
+
+    <form [formGroup]="productForm" (ngSubmit)="submit()">
+
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Product Name</label>
+
+          <input
+            type="text"
+            formControlName="name"
+            placeholder="Enter product name"
+          >
+
+          @if (
+            productForm.controls.name.touched &&
+            productForm.controls.name.invalid
+          ) {
+            <small>
+              Product name is required (maximum 150 characters).
+            </small>
+          }
+        </div>
+
+        <div class="field">
+          <label>SKU</label>
+
+          <input
+            type="text"
+            formControlName="sku"
+            placeholder="Example: KEYBOARD-001"
+          >
+
+          @if (
+            productForm.controls.sku.touched &&
+            productForm.controls.sku.invalid
+          ) {
+            <small>
+              SKU is required (maximum 50 characters).
+            </small>
+          }
+        </div>
+
+        <div class="field">
+          <label>Vendor</label>
+
+          <select formControlName="vendorId">
+            <option [ngValue]="0">Select Vendor</option>
+
+            @for (vendor of vendors; track vendor.id) {
+              <option [ngValue]="vendor.id">
+                {{ vendor.businessName }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Category</label>
+
+          <select formControlName="categoryId">
+            <option [ngValue]="0">Select Category</option>
+
+            @for (category of categories; track category.id) {
+              <option [ngValue]="category.id">
+                {{ category.name }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Price (₹)</label>
+
+          <input
+            type="number"
+            formControlName="price"
+            min="0.01"
+            step="0.01"
+            placeholder="Enter price"
+          >
+
+          @if (
+            productForm.controls.price.touched &&
+            productForm.controls.price.invalid
+          ) {
+            <small>
+              Price must be greater than zero.
+            </small>
+          }
+        </div>
+
+        <div class="field full-width">
+          <label>Description</label>
+
+          <textarea
+            formControlName="description"
+            rows="3"
+            maxlength="1000"
+            placeholder="Describe the product"
+          ></textarea>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+
+        <button type="submit" [disabled]="saving">
+          {{
+            saving
+              ? 'Saving...'
+              : editingId
+                ? 'Update Product'
+                : 'Create Product'
+          }}
+        </button>
+
+        @if (editingId !== null) {
+          <button
+            type="button"
+            class="secondary"
+            (click)="resetForm()"
+          >
+            Cancel
+          </button>
+        }
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <!-- Product List -->
+  <section class="list-card">
+
+    <div class="list-header">
+      <h2>Products</h2>
+    </div>
+
+    <!-- Server-side Search and Filters -->
+    <div class="product-filters">
+
+      <!-- Search -->
+      <input
+        type="search"
+        placeholder="Search products, SKU, vendor or category..."
+        [ngModel]="search"
+        (ngModelChange)="onSearchChange($event)"
+        [ngModelOptions]="{standalone: true}"
+      >
+
+      <!-- Vendor Filter -->
+      <select
+        [(ngModel)]="selectedVendorId"
+        [ngModelOptions]="{standalone: true}"
+        (ngModelChange)="onFilterChange()"
+      >
+        <option [ngValue]="null">All Vendors</option>
+
+        @for (vendor of vendors; track vendor.id) {
+          <option [ngValue]="vendor.id">
+            {{ vendor.businessName }}
+          </option>
+        }
+      </select>
+
+      <!-- Category Filter -->
+      <select
+        [(ngModel)]="selectedCategoryId"
+        [ngModelOptions]="{standalone: true}"
+        (ngModelChange)="onFilterChange()"
+      >
+        <option [ngValue]="null">All Categories</option>
+
+        @for (category of categories; track category.id) {
+          <option [ngValue]="category.id">
+            {{ category.name }}
+          </option>
+        }
+      </select>
+
+      <!-- Status Filter -->
+      <select
+        [(ngModel)]="selectedStatus"
+        [ngModelOptions]="{standalone: true}"
+        (ngModelChange)="onFilterChange()"
+      >
+        <option value="">All Statuses</option>
+        <option value="DRAFT">Draft</option>
+        <option value="ACTIVE">Active</option>
+        <option value="INACTIVE">Inactive</option>
+      </select>
+
+      <!-- Sort Field -->
+      <select
+        [(ngModel)]="sortBy"
+        [ngModelOptions]="{standalone: true}"
+        (ngModelChange)="onSortChange()"
+      >
+        <option value="createdAt">Created Date</option>
+        <option value="name">Product Name</option>
+        <option value="price">Price</option>
+        <option value="sku">SKU</option>
+        <option value="status">Status</option>
+      </select>
+
+      <!-- Sort Direction -->
+      <select
+        [(ngModel)]="direction"
+        [ngModelOptions]="{standalone: true}"
+        (ngModelChange)="onSortChange()"
+      >
+        <option value="asc">Ascending</option>
+        <option value="desc">Descending</option>
+      </select>
+
+    </div>
+
+    <!-- Loading State -->
+    @if (loading) {
+
+      <p class="loading">Loading products...</p>
+
+    } @else if (products.length === 0) {
+
+      <p class="empty">No products found.</p>
+
+    } @else {
+
+      <!-- Products Table -->
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Product</th>
+              <th>SKU</th>
+              <th>Vendor</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (product of products; track product.id) {
+
+              <!-- Product Row -->
+              <tr>
+
+                <!-- Product Thumbnail -->
+                <td>
+                  @if (productImageUrls[product.id]) {
+                    <img
+                      [src]="productImageUrls[product.id]!"
+                      [alt]="product.name"
+                      class="product-thumbnail"
+                    >
+                  } @else {
+                    <div class="thumbnail-placeholder">
+                      No Image
+                    </div>
+                  }
+                </td>
+
+                <!-- Product Details -->
+                <td>
+                  <strong>{{ product.name }}</strong>
+                  <small>{{ product.description }}</small>
+                </td>
+
+                <td>{{ product.sku }}</td>
+
+                <td>{{ product.vendorName }}</td>
+
+                <td>{{ product.categoryName }}</td>
+
+                <td>
+                  ₹{{ product.price | number:'1.2-2' }}
+                </td>
+
+                <!-- Product Status -->
+                <td>
+                  <select
+                    [value]="product.status"
+                    (change)="changeStatus(
+                      product,
+                      $any($event.target).value
+                    )"
+                  >
+                    <option value="DRAFT">Draft</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="INACTIVE">Inactive</option>
+                  </select>
+                </td>
+
+                <!-- Actions -->
+                <td class="actions">
+
+                  <button
+                    type="button"
+                    class="edit"
+                    (click)="edit(product)"
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    class="edit"
+                    (click)="openImageManager(product)"
+                  >
+                    {{
+                      imageManagerProductId === product.id
+                        ? 'Close Images'
+                        : 'Images'
+                    }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete"
+                    (click)="deleteProduct(product)"
+                  >
+                    Delete
+                  </button>
+
+                </td>
+
+              </tr>
+
+              <!-- Product Image Manager -->
+              @if (imageManagerProductId === product.id) {
+
+                <tr class="image-manager-row">
+
+                  <td colspan="8">
+
+                    <div class="image-manager">
+
+                      <!-- Image Manager Header -->
+                      <div class="image-manager-header">
+
+                        <div>
+                          <h3>Product Images</h3>
+                          <p>{{ imageManagerProductName }}</p>
+                        </div>
+
+                        <button
+                          type="button"
+                          class="secondary"
+                          (click)="closeImageManager()"
+                        >
+                          Close
+                        </button>
+
+                      </div>
+
+                      <!-- Image Success Message -->
+                      @if (imageSuccess) {
+                        <div class="alert success">
+                          {{ imageSuccess }}
+                        </div>
+                      }
+
+                      <!-- Image Error Message -->
+                      @if (imageError) {
+                        <div class="alert error">
+                          {{ imageError }}
+                        </div>
+                      }
+
+                      <!-- Image Upload Section -->
+                      <div class="image-upload-section">
+
+                        <label for="productImages">
+                          Select Product Image
+                        </label>
+
+                        <input
+                          id="productImages"
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          (change)="onImageSelected($event)"
+                        >
+
+                        <small>
+                          Supported formats: JPEG, PNG and WebP.
+                          Maximum size: 5 MB.
+                        </small>
+
+                        <!-- Selected Image Preview -->
+                        @if (imagePreviewUrl) {
+
+                          <div class="image-preview">
+
+                            <p>Selected Image Preview</p>
+
+                            <img
+                              [src]="imagePreviewUrl"
+                              [alt]="imageManagerProductName"
+                            >
+
+                          </div>
+
+                        }
+
+                        <!-- Upload Actions -->
+                        <div class="image-upload-actions">
+
+                          <button
+                            type="button"
+                            [disabled]="!selectedImageFile || imageUploading"
+                            (click)="uploadSelectedImage()"
+                          >
+                            {{
+                              imageUploading
+                                ? 'Uploading...'
+                                : 'Upload Image'
+                            }}
+                          </button>
+
+                          @if (selectedImageFile) {
+
+                            <button
+                              type="button"
+                              class="secondary"
+                              [disabled]="imageUploading"
+                              (click)="clearImagePreview()"
+                            >
+                              Cancel Selection
+                            </button>
+
+                          }
+
+                        </div>
+
+                      </div>
+
+                      <!-- Image Loading -->
+                      @if (imageLoading) {
+
+                        <p class="loading">
+                          Loading product images...
+                        </p>
+
+                      } @else if (productImages.length === 0) {
+
+                        <p class="empty">
+                          No images uploaded for this product.
+                        </p>
+
+                      } @else {
+
+                        <!-- Existing Product Images -->
+                        <div class="product-gallery">
+
+                          <h3>Uploaded Images</h3>
+
+                          <div class="product-image-grid">
+
+                            @for (image of productImages; track image.id) {
+
+                              <div class="product-image-card">
+
+                                <img
+                                  [src]="image.imageUrl"
+                                  [alt]="product.name"
+                                >
+
+                                <div class="product-image-details">
+
+                                  <p>
+                                    Uploaded:
+                                    {{ image.createdAt | date:'medium' }}
+                                  </p>
+
+                                  <button
+                                    type="button"
+                                    class="delete"
+                                    [disabled]="deletingImageId === image.id"
+                                    (click)="deleteProductImage(image)"
+                                  >
+                                    {{
+                                      deletingImageId === image.id
+                                        ? 'Deleting...'
+                                        : 'Delete Image'
+                                    }}
+                                  </button>
+
+                                </div>
+
+                              </div>
+
+                            }
+
+                          </div>
+
+                        </div>
+
+                      }
+
+                    </div>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+    <!-- Server-side Pagination -->
+    <div class="pagination">
+
+      <span>
+        Total Products: {{ totalElements }}
+      </span>
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="goToPage(currentPage - 1)"
+          [disabled]="currentPage === 0 || loading"
+        >
+          Previous
+        </button>
+
+        <span>
+          Page {{ totalPages === 0 ? 0 : currentPage + 1 }}
+          of {{ totalPages }}
+        </span>
+
+        <button
+          type="button"
+          class="secondary"
+          (click)="goToPage(currentPage + 1)"
+          [disabled]="
+            currentPage >= totalPages - 1 ||
+            loading ||
+            totalPages === 0
+          "
+        >
+          Next
+        </button>
+
+      </div>
+
+      <!-- Page Size -->
+      <select
+        [ngModel]="pageSize"
+        [ngModelOptions]="{standalone: true}"
+        (ngModelChange)="changePageSize($event)"
+      >
+        <option [ngValue]="5">5 per page</option>
+        <option [ngValue]="10">10 per page</option>
+        <option [ngValue]="20">20 per page</option>
+        <option [ngValue]="50">50 per page</option>
+      </select>
+
+    </div>
+
+  </section>
+
+</section>

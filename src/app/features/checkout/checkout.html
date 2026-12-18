@@ -1,0 +1,210 @@
+<div class="checkout-page">
+
+  <header class="page-header">
+    <div>
+      <h2>Checkout</h2>
+      <p>Enter your shipping details to place your order.</p>
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="message error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="message success">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (loading) {
+    <div class="message">
+      Loading checkout details...
+    </div>
+  }
+
+  @if (!loading && cart) {
+
+    @if (cart.items.length > 0) {
+
+      <div class="checkout-layout">
+
+        <section class="checkout-card">
+
+          <h3>Shipping Information</h3>
+
+          <form #checkoutForm="ngForm"
+                (ngSubmit)="placeOrder()">
+
+            <div class="form-group">
+              <label for="shippingName">Full Name</label>
+
+              <input
+                id="shippingName"
+                name="shippingName"
+                type="text"
+                [(ngModel)]="checkoutRequest.shippingName"
+                required
+                maxlength="100"
+                #name="ngModel"
+              />
+
+              @if (name.invalid && name.touched) {
+                <small>Please enter your name.</small>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="shippingPhone">Phone Number</label>
+
+              <input
+                id="shippingPhone"
+                name="shippingPhone"
+                type="tel"
+                [(ngModel)]="checkoutRequest.shippingPhone"
+                required
+                pattern="^\+?[0-9]{10,15}$"
+                #phone="ngModel"
+              />
+
+              @if (phone.invalid && phone.touched) {
+                <small>Enter a valid phone number.</small>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="shippingAddress">Address</label>
+
+              <textarea
+                id="shippingAddress"
+                name="shippingAddress"
+                [(ngModel)]="checkoutRequest.shippingAddress"
+                required
+                maxlength="500"
+                #address="ngModel"
+              ></textarea>
+
+              @if (address.invalid && address.touched) {
+                <small>Shipping address is required.</small>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="shippingCity">City</label>
+
+              <input
+                id="shippingCity"
+                name="shippingCity"
+                type="text"
+                [(ngModel)]="checkoutRequest.shippingCity"
+                required
+                maxlength="100"
+                #city="ngModel"
+              />
+
+              @if (city.invalid && city.touched) {
+                <small>City is required.</small>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="shippingPostalCode">Postal Code</label>
+
+              <input
+                id="shippingPostalCode"
+                name="shippingPostalCode"
+                type="text"
+                [(ngModel)]="checkoutRequest.shippingPostalCode"
+                required
+                pattern="^[0-9]{6}$"
+                maxlength="6"
+                #postalCode="ngModel"
+              />
+
+              @if (postalCode.invalid && postalCode.touched) {
+                <small>Enter a valid 6-digit postal code.</small>
+              }
+            </div>
+
+            <div class="form-actions">
+
+              <button
+                type="button"
+                class="secondary-button"
+                (click)="goBackToCart()"
+                [disabled]="submitting"
+              >
+                Back to Cart
+              </button>
+
+              <button
+                type="submit"
+                [disabled]="checkoutForm.invalid || submitting"
+              >
+                {{ submitting ? 'Placing Order...' : 'Place Order' }}
+              </button>
+
+            </div>
+
+          </form>
+
+        </section>
+
+        <section class="checkout-card order-summary">
+
+          <h3>Order Summary</h3>
+
+          @for (item of cart.items; track item.id) {
+
+            <div class="summary-item">
+
+              <div>
+                <strong>{{ item.productName }}</strong>
+                <p>Quantity: {{ item.quantity }}</p>
+              </div>
+
+              <span>
+                {{ item.lineTotal | currency:'INR' }}
+              </span>
+
+            </div>
+
+          }
+
+          <hr />
+
+          <div class="summary-total">
+            <strong>Subtotal</strong>
+
+            <strong>
+              {{ cart.subtotal | currency:'INR' }}
+            </strong>
+          </div>
+
+          <p class="summary-note">
+            Final shipping charges, taxes and discounts are
+            calculated by the server during checkout.
+          </p>
+
+        </section>
+
+      </div>
+
+    } @else {
+
+      <div class="empty-cart">
+        <h3>Your cart is empty</h3>
+        <p>Add products before proceeding to checkout.</p>
+
+        <button type="button" (click)="goBackToCart()">
+          Return to Cart
+        </button>
+      </div>
+
+    }
+
+  }
+
+</div>

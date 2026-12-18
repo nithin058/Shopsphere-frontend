@@ -1,0 +1,124 @@
+
+.inventory-page {
+  padding: 24px;
+}
+
+.page-header {
+  margin-bottom: 24px;
+
+  h2 {
+    margin: 0 0 8px;
+  }
+
+  p {
+    color: #777;
+    margin: 0;
+  }
+}
+
+.inventory-card {
+  max-width: 750px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+label {
+  display: block;
+  margin: 16px 0 8px;
+  font-weight: 600;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+button {
+  margin-top: 16px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.stock-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.summary-item {
+  padding: 16px;
+  background: #f8fafc;
+  border-radius: 8px;
+
+  span {
+    color: #64748b;
+    font-size: 13px;
+  }
+
+  h2 {
+    margin-bottom: 0;
+  }
+}
+
+.low-stock {
+  color: #dc2626;
+}
+
+.in-stock {
+  color: #15803d;
+}
+
+.form-section {
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid #e5e7eb;
+
+  h3 {
+    margin-top: 0;
+  }
+}
+
+.success {
+  color: #15803d;
+}
+
+.error {
+  color: #dc2626;
+}
+
+.info {
+  color: #64748b;
+}
+
+.empty-state {
+  margin-top: 20px;
+  padding: 16px;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  .stock-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .inventory-page {
+    padding: 12px;
+  }
+}
